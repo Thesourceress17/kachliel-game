@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>כחליאל ומצבי המים - פיזיטף סבב 3</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #89CFF0 0%, #4A90E2 50%, #2E5C8A 100%);
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px 20px;
+            border-radius: 25px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(74, 144, 226, 0.1) 0%, transparent 70%);
+            animation: waterFlow 15s infinite linear;
+        }
+
+        @keyframes waterFlow {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        #kachlielImage {
+            width: 160px;
+            height: 160px;
+            object-fit: contain;
+            margin-bottom: 15px;
+            filter: drop-shadow(0 4px 15px rgba(74, 144, 226, 0.4));
+            animation: floatCharacter 3s ease-in-out infinite;
+            position: relative;
+            z-index: 1;
+        }
+
+        @keyframes floatCharacter {
+            0%, 100% {
+                transform: translateY(0px) rotate(-2deg);
+            }
+            50% {
+                transform: translateY(-15px) rotate(2deg);
+            }
+        }
+
+        h1 {
+            color: #2E5C8A;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+            position: relative;
+            z-index: 1;
+        }
+
+        .subtitle {
+            color: #4A90E2;
+            font-size: 1.3em;
+            font-weight: bold;
+            position: relative;
+            z-index: 1;
+        }
+
+        .progress {
+            text-align: center;
+            font-size: 1.4em;
+            color: #fff;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .game-container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px 30px;
+            border-radius: 25px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .question {
+            text-align: center;
+            font-size: 1.8em;
+            color: #2E5C8A;
+            font-weight: bold;
+            margin-bottom: 30px;
+        }
+
+        .drag-area {
+            text-align: center;
+            margin-bottom: 40px;
+            min-height: 320px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%);
+            border-radius: 20px;
+            border: 3px dashed #4A90E2;
+            padding: 20px;
+        }
+
+        .draggable-image {
+            max-width: 100%;
+            max-height: 280px;
+            cursor: grab;
+            border-radius: 15px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s;
+        }
+
+        .draggable-image:active {
+            cursor: grabbing;
+        }
+
+        .dragging {
+            opacity: 0.5;
+            transform: scale(0.9);
+        }
+
+        .drop-zones {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .drop-zone {
+            background: linear-gradient(135deg, #f0f0f0 0%, #e0e0e0 100%);
+            border: 4px dashed #ccc;
+            border-radius: 20px;
+            padding: 30px 15px;
+            text-align: center;
+            min-height: 160px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .drop-zone.drag-over {
+            border-style: solid;
+            transform: scale(1.05);
+        }
+
+        .drop-zone.ice {
+            background: linear-gradient(135deg, #B3E5FC 0%, #81D4FA 100%);
+            border-color: #4FC3F7;
+        }
+
+        .drop-zone.ice.drag-over {
+            background: linear-gradient(135deg, #81D4FA 0%, #4FC3F7 100%);
+            box-shadow: 0 0 20px rgba(79, 195, 247, 0.5);
+        }
+
+        .drop-zone.water {
+            background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);
+            border-color: #1565C0;
+        }
+
+        .drop-zone.water.drag-over {
+            background: linear-gradient(135deg, #1976D2 0%, #1565C0 100%);
+            box-shadow: 0 0 20px rgba(21, 101, 192, 0.5);
+        }
+
+        .drop-zone.gas {
+            background: linear-gradient(135deg, #E0E0E0 0%, #BDBDBD 100%);
+            border-color: #9E9E9E;
+        }
+
+        .drop-zone.gas.drag-over {
+            background: linear-gradient(135deg, #BDBDBD 0%, #9E9E9E 100%);
+            box-shadow: 0 0 20px rgba(158, 158, 158, 0.5);
+        }
+
+        .zone-icon {
+            font-size: 3.5em;
+            margin-bottom: 10px;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+        }
+
+        .zone-label {
+            font-size: 1.6em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .drop-zone.water .zone-label {
+            color: #fff;
+        }
+
+        .feedback {
+            display: none;
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .feedback.show {
+            display: block;
+            animation: slideIn 0.4s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .feedback-text {
+            font-size: 1.5em;
+            font-weight: bold;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .feedback.correct .feedback-text {
+            background: linear-gradient(135deg, #C8E6C9 0%, #A5D6A7 100%);
+            color: #2E7D32;
+            border: 3px solid #66BB6A;
+        }
+
+        .feedback.incorrect .feedback-text {
+            background: linear-gradient(135deg, #FFCCBC 0%, #FFAB91 100%);
+            color: #D84315;
+            border: 3px solid #FF7043;
+        }
+
+        .next-btn {
+            background: linear-gradient(135deg, #4CAF50 0%, #45A049 100%);
+            color: white;
+            border: none;
+            padding: 18px 45px;
+            font-size: 1.4em;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s;
+        }
+
+        .next-btn:hover {
+            background: linear-gradient(135deg, #45A049 0%, #388E3C 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .next-btn:active {
+            transform: translateY(0);
+        }
+
+        .completion {
+            display: none;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 50px 30px;
+            border-radius: 25px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .completion.show {
+            display: block;
+            animation: zoomIn 0.5s ease-out;
+        }
+
+        @keyframes zoomIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .completion h2 {
+            font-size: 2.8em;
+            color: #2E5C8A;
+            margin-bottom: 20px;
+        }
+
+        .score {
+            font-size: 2.2em;
+            font-weight: bold;
+            color: #4CAF50;
+            margin: 25px 0;
+        }
+
+        .completion-text {
+            font-size: 1.5em;
+            color: #555;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);
+            color: white;
+            border: none;
+            padding: 18px 45px;
+            font-size: 1.4em;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s;
+        }
+
+        .restart-btn:hover {
+            background: linear-gradient(135deg, #1976D2 0%, #1565C0 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .restart-btn:active {
+            transform: translateY(0);
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .subtitle {
+                font-size: 1.1em;
+            }
+
+            .drop-zones {
+                grid-template-columns: 1fr;
+            }
+
+            .zone-icon {
+                font-size: 2.5em;
+            }
+
+            .zone-label {
+                font-size: 1.3em;
+            }
+
+            .question {
+                font-size: 1.4em;
+            }
+
+            #kachlielImage {
+                width: 120px;
+                height: 120px;
+            }
+
+            .drag-area {
+                min-height: 250px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <img src="images/kachliel-character.jpg" alt="כחליאל" id="kachlielImage">
+            <h1>💧 כַּחְלִיאֵל וּמַצְבֵי הַמַּיִם 💧</h1>
+            <div class="subtitle">סִבּוּב 3 - כֹּחַ הַמַּיִם</div>
+        </div>
+
+        <div class="progress" id="progress">תְּמוּנָה 1 מִתּוֹךְ 12</div>
+
+        <div class="game-container" id="gameContainer">
+            <div class="question">גְּרֹר אֶת הַתְּמוּנָה לַמַּצָּב הַנָּכוֹן!</div>
+            
+            <div class="drag-area">
+                <img src="" alt="תמונה" class="draggable-image" id="draggableImage" draggable="true">
+            </div>
+
+            <div class="drop-zones">
+                <div class="drop-zone ice" data-type="ice">
+                    <div class="zone-icon">❄️</div>
+                    <div class="zone-label">קֶרַח</div>
+                </div>
+                <div class="drop-zone water" data-type="water">
+                    <div class="zone-icon">💧</div>
+                    <div class="zone-label">מַיִם</div>
+                </div>
+                <div class="drop-zone gas" data-type="gas">
+                    <div class="zone-icon">☁️</div>
+                    <div class="zone-label">אֲדִים</div>
+                </div>
+            </div>
+
+            <div class="feedback" id="feedback">
+                <div class="feedback-text" id="feedbackText"></div>
+                <button class="next-btn" onclick="nextImage()">הַתְּמוּנָה הַבָּאָה ⬅️</button>
+            </div>
+        </div>
+
+        <div class="completion" id="completion">
+            <img src="images/kachliel-character.jpg" alt="כחליאל" style="width: 180px; margin-bottom: 20px;">
+            <h2>🎉 כָּל הַכָּבוֹד! 🎉</h2>
+            <div class="score" id="finalScore"></div>
+            <div class="completion-text" id="completionMessage"></div>
+            <button class="restart-btn" onclick="restartGame()">🔄 שַׂחֵק שׁוּב</button>
+        </div>
+    </div>
+
+    <script>
+        const images = [
+            {
+                image: 'images/ice-cubes.jpg',
+                type: 'ice',
+                correctFeedback: 'נֶהְדָּר! 🎉 קוּבִּיּוֹת קֶרַח הֵן מַצָּב מוּצָק! כְּשֶׁהַמַּיִם קָרִים מְאוֹד, הֵם הוֹפְכִים לְקֶרַח קָשֶׁה.',
+                incorrectFeedback: 'נַסֶּה שׁוּב! 💭 זֶה קֶרַח - מַיִם קְפוּאִים וְקָשִׁים. כְּשֶׁקַר מְאוֹד, הַמַּיִם הוֹפְכִים לְמוּצָק!',
+                correctSpeech: 'נֶהְדָּר! קוּבִּיּוֹת קֶרַח הֵן מַצָּב מוּצָק! כְּשֶׁהַמַּיִם קָרִים מְאוֹד, הֵם הוֹפְכִים לְקֶרַח קָשֶׁה.',
+                incorrectSpeech: 'נַסֶּה שׁוּב! זֶה קֶרַח - מַיִם קְפוּאִים וְקָשִׁים. כְּשֶׁקַר מְאוֹד, הַמַּיִם הוֹפְכִים לְמוּצָק!'
+            },
+            {
+                image: 'images/rain-drops.jpg',
+                type: 'water',
+                correctFeedback: 'כָּל הַכָּבוֹד! 🌧️ גֶּשֶׁם הוּא מַיִם נוֹזְלִים! הַטִּפּוֹת זוֹרְמוֹת וְנוֹזְלוֹת מֵהָעֲנָנִים.',
+                incorrectFeedback: 'נַסֶּה שׁוּב! 💧 גֶּשֶׁם זֶה טִפּוֹת מַיִם שֶׁזּוֹרְמוֹת - נוֹזֵל!',
+                correctSpeech: 'כָּל הַכָּבוֹד! גֶּשֶׁם הוּא מַיִם נוֹזְלִים! הַטִּפּוֹת זוֹרְמוֹת וְנוֹזְלוֹת מֵהָעֲנָנִים.',
+                incorrectSpeech: 'נַסֶּה שׁוּב! גֶּשֶׁם זֶה טִפּוֹת מַיִם שֶׁזּוֹרְמוֹת - נוֹזֵל!'
+            },
+            {
+                image: 'images/steam-kettle.jpg',
+                type: 'gas',
+                correctFeedback: 'מְצֻיָּן! ☁️ קִיטוֹר הוּא מַיִם בְּמַצָּב גַּז! כְּשֶׁמְּחַמְּמִים מַיִם, הֵם הוֹפְכִים לְאֵדִים.',
+                incorrectFeedback: 'נַסֶּה שׁוּב! ☁️ קִיטוֹר זֶה אֵדִים - מַיִם שֶׁהִתְחַמְּמוּ וְהָפְכוּ לְגַז!',
+                correctSpeech: 'מְצֻיָּן! קִיטוֹר הוּא מַיִם בְּמַצָּב גַּז! כְּשֶׁמְּחַמְּמִים מַיִם, הֵם הוֹפְכִים לְאֵדִים.',
+                incorrectSpeech: 'נַסֶּה שׁוּב! קִיטוֹר זֶה אֵדִים - מַיִם שֶׁהִתְחַמְּמוּ וְהָפְכוּ לְגַז!'
+            },
+            {
+                image: 'images/snow-scene.jpg',
+                type: 'ice',
+                correctFeedback: 'מְעֻלֶּה! ⛄ שֶׁלֶג הוּא מַיִם קְפוּאִים! בַּחוֹרֶף הַקַּר, הַמַּיִם בָּעֲנָנִים הוֹפְכִים לְשֶׁלֶג מוּצָק.',
+                incorrectFeedback: 'נַסֶּה שׁוּב! ❄️ שֶׁלֶג הוּא קַר וְקָשֶׁה - זֶה מַצָּב מוּצָק שֶׁל מַיִם!',
+                correctSpeech: 'מְעֻלֶּה! שֶׁלֶג הוּא מַיִם קְפוּאִים! בַּחוֹרֶף הַקַּר, הַמַּיִם בָּעֲנָנִים הוֹפְכִים לְשֶׁלֶג מוּצָק.',
+                incorrectSpeech: 'נַסֶּה שׁוּב! שֶׁלֶג הוּא קַר וְקָשֶׁה - זֶה מַצָּב מוּצָק שֶׁל מַיִם!'
+            },
+            {
+                image: 'images/ocean-waves.jpg',
+                type: 'water',
+                correctFeedback: 'מְעֻלֶּה! 🌊 הַיָּם הוּא מַיִם נוֹזְלִים! הַגַּלִּים זָזִים וְזוֹרְמִים כָּל הַזְּמַן.',
+                incorrectFeedback: 'נַסֶּה שׁוּב! 🌊 הַיָּם זוֹרֵם וְנָע - זֶה נוֹזֵל!',
+                correctSpeech: 'מְעֻלֶּה! הַיָּם הוּא מַיִם נוֹזְלִים! הַגַּלִּים זָזִים וְזוֹרְמִים כָּל הַזְּמַן.',
+                incorrectSpeech: 'נַסֶּה שׁוּב! הַיָּם זוֹרֵם וְנָע - זֶה נוֹזֵל!'
+            },
+            {
+                image: 'images/fog-morning.jpg',
+                type: 'gas',
+                correctFeedback: 'נֶהְדָּר! 🌫️ עֲרָפֶל הוּא אֵדֵי מַיִם בָּאֲוִיר! זֶה מַצָּב גַּז שֶׁל מַיִם שֶׁאֶפְשָׁר לִרְאוֹת.',
+                incorrectFeedback: 'נַסֶּה שׁוּב! 🌫️ עֲרָפֶל זֶה אֵדִים בָּאֲוִיר - מַצָּב גַּז!',
+                correctSpeech: 'נֶהְדָּר! עֲרָפֶל הוּא אֵדֵי מַיִם בָּאֲוִיר! זֶה מַצָּב גַּז שֶׁל מַיִם שֶׁאֶפְשָׁר לִרְאוֹת.',
+                incorrectSpeech: 'נַסֶּה שׁוּב! עֲרָפֶל זֶה אֵדִים בָּאֲוִיר - מַצָּב גַּז!'
+            },
+            {
+                image: 'images/hail-storm.jpg',
+                type: 'ice',
+                correctFeedback: 'יוֹפִי! ⚡ בָּרָד הוּא כַּדּוּרֵי קֶרַח קְטַנִּים! הֵם יוֹרְדִים מֵהָעֲנָנִים כְּמוֹ גֶּשֶׁם מוּצָק.',
+                incorrectFeedback: 'נַסֶּה שׁוּב! 🧊 בָּרָד הוּא קַר וְקָשֶׁה כְּמוֹ קֶרַח - זֶה מוּצָק!',
+                correctSpeech: 'יוֹפִי! בָּרָד הוּא כַּדּוּרֵי קֶרַח קְטַנִּים! הֵם יוֹרְדִים מֵהָעֲנָנִים כְּמוֹ גֶּשֶׁם מוּצָק.',
+                incorrectSpeech: 'נַסֶּה שׁוּב! בָּרָד הוּא קַר וְקָשֶׁה כְּמוֹ קֶרַח - זֶה מוּצָק!'
+            },
+            {
+                image: 'images/waterfall-flowing.jpg',
+                type: 'water',
+                correctFeedback: 'נֶהְדָּר! 💦 מַפָּל הוּא מַיִם נוֹזְלִים שֶׁזּוֹרְמִים מִמָּקוֹם גָּבוֹהַּ! הַמַּיִם נוֹפְלִים וְזוֹרְמִים.',
+                incorrectFeedback: 'נַסֶּה שׁוּב! 💧 מַפָּל זֶה מַיִם שֶׁזּוֹרְמִים וְנוֹפְלִים - נוֹזֵל!',
+                correctSpeech: 'נֶהְדָּר! מַפָּל הוּא מַיִם נוֹזְלִים שֶׁזּוֹרְמִים מִמָּקוֹם גָּבוֹהַּ! הַמַּיִם נוֹפְלִים וְזוֹרְמִים.',
+                incorrectSpeech: 'נַסֶּה שׁוּב! מַפָּל זֶה מַיִם שֶׁזּוֹרְמִים וְנוֹפְלִים - נוֹזֵל!'
+            },
+            {
+                image: 'images/window-condensation.jpg',
+                type: 'gas',
+                correctFeedback: 'יוֹפִי! 💨 אֵדִים עַל הַחַלּוֹן! כְּשֶׁהָאֲוִיר חַם, מַיִם בְּמַצָּב גַּז נִצְמָדִים לַחַלּוֹן הַקַּר.',
+                incorrectFeedback: 'נַסֶּה שׁוּב! 💧 אֵלֶּה אֵדֵי מַיִם - מַצָּב גַּז שֶׁנִּצְמַד לַחַלּוֹן!',
+                correctSpeech: 'יוֹפִי! אֵדִים עַל הַחַלּוֹן! כְּשֶׁהָאֲוִיר חַם, מַיִם בְּמַצָּב גַּז נִצְמָדִים לַחַלּוֹן הַקַּר.',
+                incorrectSpeech: 'נַסֶּה שׁוּב! אֵלֶּה אֵדֵי מַיִם - מַצָּב גַּז שֶׁנִּצְמַד לַחַלּוֹן!'
+            },
+            {
+                image: 'images/glacier-iceberg.jpg',
+                type: 'ice',
+                correctFeedback: 'מַמָּשׁ טוֹב! 🗻 קַרְחוֹן הוּא הַר עֲצוּם שֶׁל קֶרַח! זֶה מַיִם מוּצָקִים שֶׁקָּפְאוּ לִפְנֵי הַרְבֵּה מְאוֹד זְמַן.',
+                incorrectFeedback: 'נַסֶּה שׁוּב! 🧊 קַרְחוֹן הוּא קֶרַח עֲנָקִי וְקָשֶׁה - זֶה מוּצָק!',
+                correctSpeech: 'מַמָּשׁ טוֹב! קַרְחוֹן הוּא הַר עֲצוּם שֶׁל קֶרַח! זֶה מַיִם מוּצָקִים שֶׁקָּפְאוּ לִפְנֵי הַרְבֵּה מְאוֹד זְמַן.',
+                incorrectSpeech: 'נַסֶּה שׁוּב! קַרְחוֹן הוּא קֶרַח עֲנָקִי וְקָשֶׁה - זֶה מוּצָק!'
+            },
+            {
+                image: 'images/river-flowing.jpg',
+                type: 'water',
+                correctFeedback: 'יָפֶה מְאוֹד! 🏞️ נָהָר הוּא מַיִם נוֹזְלִים שֶׁזּוֹרְמִים! הַמַּיִם בַּנָּהָר תָּמִיד נָעִים וְזוֹרְמִים.',
+                incorrectFeedback: 'נַסֶּה שׁוּב! 💧 נָהָר זֶה מַיִם שֶׁזּוֹרְמִים וְנָעִים - נוֹזֵל!',
+                correctSpeech: 'יָפֶה מְאוֹד! נָהָר הוּא מַיִם נוֹזְלִים שֶׁזּוֹרְמִים! הַמַּיִם בַּנָּהָר תָּמִיד נָעִים וְזוֹרְמִים.',
+                incorrectSpeech: 'נַסֶּה שׁוּב! נָהָר זֶה מַיִם שֶׁזּוֹרְמִים וְנָעִים - נוֹזֵל!'
+            },
+            {
+                image: 'images/cloud-sky.jpg',
+                type: 'gas',
+                correctFeedback: 'מַמָּשׁ מַמָּשׁ טוֹב! ☁️ עָנָן הוּא אֵדֵי מַיִם! מַיִם בְּמַצָּב גַּז שֶׁעָפִים בַּשָּׁמַיִם.',
+                incorrectFeedback: 'נַסֶּה שׁוּב! ☁️ עָנָן זֶה אֵדֵי מַיִם בַּשָּׁמַיִם - מַצָּב גַּז!',
+                correctSpeech: 'מַמָּשׁ מַמָּשׁ טוֹב! עָנָן הוּא אֵדֵי מַיִם! מַיִם בְּמַצָּב גַּז שֶׁעָפִים בַּשָּׁמַיִם.',
+                incorrectSpeech: 'נַסֶּה שׁוּב! עָנָן זֶה אֵדֵי מַיִם בַּשָּׁמַיִם - מַצָּב גַּז!'
+            }
+        ];
+
+        let currentImage = 0;
+        let score = 0;
+
+        function speak(text) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'he-IL';
+                utterance.rate = 0.85;
+                utterance.pitch = 1.0;
+
+                const voices = window.speechSynthesis.getVoices();
+                const hebrewVoice = voices.find(voice => 
+                    voice.lang.includes('he') && voice.name.includes('Male')
+                ) || voices.find(voice => 
+                    voice.lang.includes('he')
+                );
+
+                if (hebrewVoice) {
+                    utterance.voice = hebrewVoice;
+                }
+
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        function loadImage() {
+            if (currentImage >= images.length) {
+                showCompletion();
+                return;
+            }
+
+            const imageData = images[currentImage];
+            document.getElementById('draggableImage').src = imageData.image;
+            document.getElementById('progress').textContent = `תְּמוּנָה ${currentImage + 1} מִתּוֹךְ ${images.length}`;
+            
+            const feedback = document.getElementById('feedback');
+            feedback.classList.remove('show', 'correct', 'incorrect');
+            
+            document.querySelectorAll('.drop-zone').forEach(zone => {
+                zone.style.pointerEvents = 'auto';
+            });
+        }
+
+        const draggableImage = document.getElementById('draggableImage');
+
+        draggableImage.addEventListener('dragstart', (e) => {
+            e.dataTransfer.effectAllowed = 'move';
+            draggableImage.classList.add('dragging');
+        });
+
+        draggableImage.addEventListener('dragend', () => {
+            draggableImage.classList.remove('dragging');
+        });
+
+        document.querySelectorAll('.drop-zone').forEach(zone => {
+            zone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                zone.classList.add('drag-over');
+            });
+
+            zone.addEventListener('dragleave', () => {
+                zone.classList.remove('drag-over');
+            });
+
+            zone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                zone.classList.remove('drag-over');
+                
+                const selectedType = zone.getAttribute('data-type');
+                const correctType = images[currentImage].type;
+                
+                checkAnswer(selectedType === correctType, selectedType);
+            });
+        });
+
+        function checkAnswer(isCorrect, selectedType) {
+            const feedback = document.getElementById('feedback');
+            const feedbackText = document.getElementById('feedbackText');
+
+            document.querySelectorAll('.drop-zone').forEach(zone => {
+                zone.style.pointerEvents = 'none';
+            });
+
+            if (isCorrect) {
+                score++;
+                feedback.classList.add('correct');
+                feedbackText.textContent = images[currentImage].correctFeedback;
+                speak(images[currentImage].correctSpeech);
+            } else {
+                feedback.classList.add('incorrect');
+                feedbackText.textContent = images[currentImage].incorrectFeedback;
+                speak(images[currentImage].incorrectSpeech);
+            }
+
+            feedback.classList.add('show');
+        }
+
+        function nextImage() {
+            currentImage++;
+            loadImage();
+        }
+
+        function showCompletion() {
+            document.getElementById('gameContainer').style.display = 'none';
+            document.getElementById('progress').style.display = 'none';
+            
+            const completion = document.getElementById('completion');
+            completion.classList.add('show');
+
+            const percentage = (score / images.length) * 100;
+            document.getElementById('finalScore').textContent = `${score} מִתּוֹךְ ${images.length} נָכוֹן!`;
+
+            let message, speechMessage;
+            if (percentage === 100) {
+                message = '🌟 מֻמְחִים! אַתֶּם מֻמְחִים בְּמַצְבֵי צְבִירָה! כַּחְלִיאֵל גֵּאֶה בָּכֶם מְאוֹד! 💙⭐';
+                speechMessage = 'מֻמְחִים! אַתֶּם מֻמְחִים בְּמַצְבֵי צְבִירָה! כַּחְלִיאֵל גֵּאֶה בָּכֶם מְאוֹד!';
+            } else if (percentage >= 75) {
+                message = '⭐ כָּל הַכָּבוֹד! אַתֶּם יוֹדְעִים הַרְבֵּה עַל מַצְבֵי הַמַּיִם! תַּמְשִׁיכוּ לִלְמֹד! 💧👏';
+                speechMessage = 'כָּל הַכָּבוֹד! אַתֶּם יוֹדְעִים הַרְבֵּה עַל מַצְבֵי הַמַּיִם! תַּמְשִׁיכוּ לִלְמֹד!';
+            } else {
+                message = '💪 יָפֶה מְאוֹד! בּוֹאוּ נְשַׂחֵק שׁוּב וּנְחַזֵּק אֶת הַיְּדִיעוֹת! 💙📚';
+                speechMessage = 'יָפֶה מְאוֹד! בּוֹאוּ נְשַׂחֵק שׁוּב וּנְחַזֵּק אֶת הַיְּדִיעוֹת!';
+            }
+
+            document.getElementById('completionMessage').textContent = message;
+            speak(speechMessage);
+        }
+
+        function restartGame() {
+            currentImage = 0;
+            score = 0;
+            document.getElementById('gameContainer').style.display = 'block';
+            document.getElementById('progress').style.display = 'block';
+            document.getElementById('completion').style.display = 'none';
+            loadImage();
+        }
+
+        window.onload = function() {
+            if ('speechSynthesis' in window) {
+                speechSynthesis.getVoices();
+            }
+            loadImage();
+            speak('שָׁלוֹם! אֲנִי כַּחְלִיאֵל, נַעַר הַמַּיִם! בּוֹאוּ נִלְמַד עַל שָׁלוֹשׁ צוּרוֹת שֶׁל מַיִם: קֶרַח, מַיִם וְאֵדִים!');
+        };
+    </script>
+</body>
+</html>
